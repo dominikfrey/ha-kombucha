@@ -58,6 +58,13 @@ Shown for a vessel named `Jar 1`. The IDs follow the language of your Home Assis
 | `sensor.jar_1_finished` | When the batch was finished; unknown again once the next one starts |
 | `binary_sensor.jar_1_due` | On once the duration is reached |
 | `number.jar_1_ph` | Last pH reading of the current batch |
+| `text.jar_1_tea` | Kind of tea, free text |
+| `number.jar_1_sugar_f1` | Sugar for F1 in grams, in the whole vessel |
+| `number.jar_1_sugar_per_bottle` | Sugar for F2 in grams per bottle |
+| `text.jar_1_additions` | Additions for F2, free text, for example `ginger, lemon juice` |
+
+You fill in the pH and the recipe yourself. They are cleared when the next batch starts in a vessel
+that is `done`; what you enter in an `idle` vessel is kept for the batch you start next.
 
 The recorder deletes state history after 10 days by default (`purge_keep_days`). A batch usually
 takes longer, so raise it if you want the pH curve of a whole batch.

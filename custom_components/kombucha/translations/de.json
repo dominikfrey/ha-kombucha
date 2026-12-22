@@ -76,6 +76,22 @@
       "finished": {
         "name": "Fertig am"
       }
+    },
+    "number": {
+      "f1_sugar": {
+        "name": "Zucker F1"
+      },
+      "f2_sugar": {
+        "name": "Zucker pro Flasche"
+      }
+    },
+    "text": {
+      "tea": {
+        "name": "Tee"
+      },
+      "additions": {
+        "name": "Zusätze"
+      }
     }
   },
   "services": {

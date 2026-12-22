@@ -76,6 +76,22 @@
       "finished": {
         "name": "Finished"
       }
+    },
+    "number": {
+      "f1_sugar": {
+        "name": "Sugar F1"
+      },
+      "f2_sugar": {
+        "name": "Sugar per bottle"
+      }
+    },
+    "text": {
+      "tea": {
+        "name": "Tea"
+      },
+      "additions": {
+        "name": "Additions"
+      }
     }
   },
   "services": {

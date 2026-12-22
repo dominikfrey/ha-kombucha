@@ -55,6 +55,10 @@ class Batch:
     finished: datetime | None = None
     ph: float | None = None
     due_fired: bool = False  # the due event was already sent for the current phase
+    tea: str | None = None
+    f1_sugar: float | None = None  # grams in the whole vessel
+    f2_sugar: float | None = None  # grams per bottle
+    additions: str | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Batch:
@@ -67,6 +71,11 @@ class Batch:
             finished=dt_util.parse_datetime(data["finished"]) if data.get("finished") else None,
             ph=data["ph"],
             due_fired=data["due_fired"],
+            # Missing in files written before version 0.4.0.
+            tea=data.get("tea"),
+            f1_sugar=data.get("f1_sugar"),
+            f2_sugar=data.get("f2_sugar"),
+            additions=data.get("additions"),
         )
 
     def as_dict(self) -> dict[str, Any]:
@@ -78,6 +87,10 @@ class Batch:
             "finished": self.finished.isoformat() if self.finished else None,
             "ph": self.ph,
             "due_fired": self.due_fired,
+            "tea": self.tea,
+            "f1_sugar": self.f1_sugar,
+            "f2_sugar": self.f2_sugar,
+            "additions": self.additions,
         }
 
 
@@ -193,7 +206,8 @@ class Vessel:
         self.async_validate_phase(phase, at)
         old_phase = self.batch.phase
         at = at or dt_util.utcnow()
-        if old_phase in (Phase.IDLE, Phase.DONE):
+        # What was entered in an idle vessel already belongs to the batch that starts now.
+        if old_phase is Phase.DONE:
             self.batch = Batch()
         self.batch.phase = phase
         self.batch.due_fired = False
@@ -212,7 +226,12 @@ class Vessel:
 
     async def async_log_ph(self, value: float) -> None:
         """Record a manual pH reading."""
-        self.batch.ph = value
+        await self.async_update_batch(ph=value)
+
+    async def async_update_batch(self, **values: float | str | None) -> None:
+        """Change details of the current batch, such as the recipe."""
+        for key, value in values.items():
+            setattr(self.batch, key, value)
         await self._async_save()
         self._async_notify()
 

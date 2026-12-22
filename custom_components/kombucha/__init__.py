@@ -13,7 +13,12 @@ from .vessel import KombuchaConfigEntry, Vessel, get_store
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.NUMBER, Platform.SENSOR]
+PLATFORMS: list[Platform] = [
+    Platform.BINARY_SENSOR,
+    Platform.NUMBER,
+    Platform.SENSOR,
+    Platform.TEXT,
+]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:

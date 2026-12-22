@@ -29,6 +29,22 @@
       "finished": {
         "default": "mdi:fridge"
       }
+    },
+    "number": {
+      "f1_sugar": {
+        "default": "mdi:spoon-sugar"
+      },
+      "f2_sugar": {
+        "default": "mdi:spoon-sugar"
+      }
+    },
+    "text": {
+      "tea": {
+        "default": "mdi:tea"
+      },
+      "additions": {
+        "default": "mdi:fruit-citrus"
+      }
     }
   },
   "services": {

@@ -230,6 +230,53 @@ async def test_load_older_storage(hass, hass_storage) -> None:
     assert _state(hass, "sensor.phase") == "f1"
     assert _state(hass, "sensor.phase_due") == "2026-12-07T19:00:00+00:00"
     assert _state(hass, "sensor.finished") == "unknown"
+    assert _state(hass, "text.tea") == "unknown"
+    assert _state(hass, "number.sugar_f1") == "unknown"
+
+
+async def test_recipe(hass, config_entry) -> None:
+    """The recipe is kept over a reload and cleared by the next batch."""
+    recipe = {
+        "text.tea": "Black and green",
+        "number.sugar_f1": 210.0,
+        "number.sugar_per_bottle": 2.5,
+        "text.additions": "Ginger, lemon juice",
+    }
+
+    async def _set(entity: str, value) -> None:
+        domain, key = entity.split(".")
+        await hass.services.async_call(
+            domain,
+            "set_value",
+            {"entity_id": f"{domain}.jar_1_{key}", "value": value},
+            blocking=True,
+        )
+
+    await _call(hass, "start_f1")
+    for entity, value in recipe.items():
+        await _set(entity, value)
+    await _call(hass, "start_f2")
+    await _call(hass, "finish")
+    assert await hass.config_entries.async_reload(config_entry.entry_id)
+    await hass.async_block_till_done()
+    for entity, value in recipe.items():
+        assert _state(hass, entity) == str(value)
+
+    await _set("text.additions", " ")
+    assert _state(hass, "text.additions") == "unknown"
+
+    await _call(hass, "start_f1")
+    for entity in recipe:
+        assert _state(hass, entity) == "unknown"
+
+
+async def test_recipe_entered_while_idle(hass, config_entry) -> None:
+    """A recipe entered in an idle vessel survives the start."""
+    await hass.services.async_call(
+        "text", "set_value", {"entity_id": "text.jar_1_tea", "value": "Oolong"}, blocking=True
+    )
+    await _call(hass, "start_f1")
+    assert _state(hass, "text.tea") == "Oolong"
 
 
 async def test_ph(hass, config_entry) -> None:
