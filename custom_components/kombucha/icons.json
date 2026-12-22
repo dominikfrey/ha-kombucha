@@ -22,6 +22,12 @@
       },
       "phase_due": {
         "default": "mdi:calendar-check"
+      },
+      "bottled": {
+        "default": "mdi:bottle-soda"
+      },
+      "finished": {
+        "default": "mdi:fridge"
       }
     }
   },

@@ -69,6 +69,12 @@
       },
       "phase_due": {
         "name": "Phase fällig am"
+      },
+      "bottled": {
+        "name": "Abgefüllt am"
+      },
+      "finished": {
+        "name": "Fertig am"
       }
     }
   },
@@ -85,7 +91,7 @@
     },
     "start_f2": {
       "name": "F2 starten",
-      "description": "Startet die zweite Fermentation. Das Gefäss muss in F1 sein.",
+      "description": "Startet die zweite Fermentation, auch in einem leeren Gefäss wie separaten Flaschen. Das Gefäss darf nicht schon in F2 sein.",
       "fields": {
         "started_at": {
           "name": "Startzeit",
@@ -95,7 +101,13 @@
     },
     "finish": {
       "name": "Abschliessen",
-      "description": "Markiert den Ansatz als fertig. Das Gefäss muss in F1 oder F2 sein."
+      "description": "Markiert den Ansatz als fertig, zum Beispiel wenn die Flaschen in den Kühlschrank kommen. Das Gefäss muss in F1 oder F2 sein.",
+      "fields": {
+        "finished_at": {
+          "name": "Endzeit",
+          "description": "Wann der Ansatz fertig war, falls das schon früher war."
+        }
+      }
     },
     "log_ph": {
       "name": "pH erfassen",
@@ -113,16 +125,16 @@
       "message": "In {vessel} läuft bereits ein Ansatz. Schliesse ihn zuerst ab."
     },
     "cannot_enter_f2": {
-      "message": "{vessel} ist nicht in F1, F2 kann nicht starten."
+      "message": "{vessel} ist bereits in F2."
     },
     "cannot_enter_done": {
       "message": "In {vessel} läuft kein Ansatz, der abgeschlossen werden kann."
     },
-    "start_in_future": {
-      "message": "Die Startzeit liegt in der Zukunft."
+    "time_in_future": {
+      "message": "Die Zeit liegt in der Zukunft."
     },
-    "f2_before_f1": {
-      "message": "F2 von {vessel} kann nicht vor F1 beginnen."
+    "time_before_phase": {
+      "message": "Die Zeit liegt vor dem Beginn der aktuellen Phase von {vessel}."
     },
     "not_loaded": {
       "message": "{vessel} ist nicht geladen."

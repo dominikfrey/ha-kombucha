@@ -19,18 +19,22 @@ changes the durations and the sensor later; new durations also apply to the runn
 
 `idle` → `f1` → `f2` → `done`, and from `done` back to `f1` with the next batch.
 
+F2 usually happens in bottles while the jar takes the next F1. Add the bottles as a vessel of
+their own: on bottling day call `finish` and `start_f1` for the jar and `start_f2` for the bottles,
+and call `finish` for the bottles when they go in the fridge.
+
 | Action | Allowed in | Effect |
 |---|---|---|
 | `kombucha.start_f1` | `idle`, `done` | Starts a new batch and clears the last pH |
-| `kombucha.start_f2` | `f1` | Starts the second fermentation |
+| `kombucha.start_f2` | `idle`, `f1`, `done` | Starts the second fermentation; outside `f1` as a new batch |
 | `kombucha.finish` | `f1`, `f2` | Ends the batch, also one without F2 or one you throw away |
 | `kombucha.log_ph` | always | Records a reading: `ph`, 0 to 14 |
 
 In any other phase the action fails and changes nothing, so scanning a tag twice does not reset
 the start time. Target the vessel's device or any one of its entities.
 
-`start_f1` and `start_f2` take an optional `started_at` for a fermentation that began earlier than
-you record it. A time without an offset is local time:
+`start_f1` and `start_f2` take an optional `started_at`, and `finish` an optional `finished_at`, for
+something that happened earlier than you record it. A time without an offset is local time:
 
 ```yaml
 action: kombucha.start_f1
@@ -50,6 +54,8 @@ Shown for a vessel named `Jar 1`. The IDs follow the language of your Home Assis
 | `sensor.jar_1_phase` | `idle`, `f1`, `f2` or `done`. The attribute `temperature_sensor` holds the linked sensor. |
 | `sensor.jar_1_days_in_phase` | Full days since the phase started; unknown in `idle` and `done` |
 | `sensor.jar_1_phase_due` | Start plus configured duration; unknown in `idle` and `done` |
+| `sensor.jar_1_bottled` | When F2 of the current batch started |
+| `sensor.jar_1_finished` | When the batch was finished; unknown again once the next one starts |
 | `binary_sensor.jar_1_due` | On once the duration is reached |
 | `number.jar_1_ph` | Last pH reading of the current batch |
 

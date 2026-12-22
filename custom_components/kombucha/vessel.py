@@ -31,10 +31,11 @@ type KombuchaConfigEntry = ConfigEntry[Vessel]
 STORAGE_VERSION = 1
 
 # From which phases each phase can be entered. F1 can be finished directly, which covers
-# batches without a second fermentation and batches that are thrown away.
+# batches without a second fermentation and batches that are thrown away. F2 can start in an
+# empty vessel, which covers bottles that are tracked apart from the jar they are filled from.
 ALLOWED_FROM: dict[Phase, tuple[Phase, ...]] = {
     Phase.F1: (Phase.IDLE, Phase.DONE),
-    Phase.F2: (Phase.F1,),
+    Phase.F2: (Phase.IDLE, Phase.F1, Phase.DONE),
     Phase.DONE: (Phase.F1, Phase.F2),
 }
 
@@ -51,6 +52,7 @@ class Batch:
     phase: Phase = Phase.IDLE
     f1_start: datetime | None = None
     f2_start: datetime | None = None
+    finished: datetime | None = None
     ph: float | None = None
     due_fired: bool = False  # the due event was already sent for the current phase
 
@@ -61,6 +63,8 @@ class Batch:
             phase=Phase(data["phase"]),
             f1_start=dt_util.parse_datetime(data["f1_start"]) if data["f1_start"] else None,
             f2_start=dt_util.parse_datetime(data["f2_start"]) if data["f2_start"] else None,
+            # Missing in files written before version 0.3.0.
+            finished=dt_util.parse_datetime(data["finished"]) if data.get("finished") else None,
             ph=data["ph"],
             due_fired=data["due_fired"],
         )
@@ -71,6 +75,7 @@ class Batch:
             "phase": self.phase.value,
             "f1_start": self.f1_start.isoformat() if self.f1_start else None,
             "f2_start": self.f2_start.isoformat() if self.f2_start else None,
+            "finished": self.finished.isoformat() if self.finished else None,
             "ph": self.ph,
             "due_fired": self.due_fired,
         }
@@ -159,10 +164,10 @@ class Vessel:
         return lambda: self._listeners.discard(listener)
 
     @callback
-    def async_validate_phase(self, phase: Phase, started_at: datetime | None = None) -> None:
+    def async_validate_phase(self, phase: Phase, at: datetime | None = None) -> None:
         """Raise if the phase cannot be entered now, e.g. when an NFC tag is scanned twice.
 
-        started_at is for a fermentation that began earlier than it is recorded.
+        at is for a change that happened earlier than it is recorded.
         """
         if self.batch.phase not in ALLOWED_FROM[phase]:
             raise ServiceValidationError(
@@ -170,31 +175,34 @@ class Vessel:
                 translation_key=f"cannot_enter_{phase}",
                 translation_placeholders={"vessel": self.entry.title},
             )
-        if started_at is None:
+        if at is None:
             return
-        if started_at > dt_util.utcnow():
+        if at > dt_util.utcnow():
             raise ServiceValidationError(
-                translation_domain=DOMAIN, translation_key="start_in_future"
+                translation_domain=DOMAIN, translation_key="time_in_future"
             )
-        if phase is Phase.F2 and self.batch.f1_start and started_at < self.batch.f1_start:
+        if self.phase_start and at < self.phase_start:
             raise ServiceValidationError(
                 translation_domain=DOMAIN,
-                translation_key="f2_before_f1",
+                translation_key="time_before_phase",
                 translation_placeholders={"vessel": self.entry.title},
             )
 
-    async def async_set_phase(self, phase: Phase, started_at: datetime | None = None) -> None:
-        """Enter a phase, now or at an earlier start time."""
-        self.async_validate_phase(phase, started_at)
+    async def async_set_phase(self, phase: Phase, at: datetime | None = None) -> None:
+        """Enter a phase, now or at an earlier time."""
+        self.async_validate_phase(phase, at)
         old_phase = self.batch.phase
-        start = started_at or dt_util.utcnow()
+        at = at or dt_util.utcnow()
+        if old_phase in (Phase.IDLE, Phase.DONE):
+            self.batch = Batch()
+        self.batch.phase = phase
+        self.batch.due_fired = False
         if phase is Phase.F1:
-            self.batch = Batch(phase=phase, f1_start=start)
+            self.batch.f1_start = at
+        elif phase is Phase.F2:
+            self.batch.f2_start = at
         else:
-            self.batch.phase = phase
-            self.batch.due_fired = False
-            if phase is Phase.F2:
-                self.batch.f2_start = start
+            self.batch.finished = at
         await self._async_save()
         self.hass.bus.async_fire(
             EVENT_PHASE_CHANGED,

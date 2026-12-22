@@ -15,6 +15,7 @@ DEFAULT_F2_DAYS = 3
 
 ATTR_PH = "ph"
 ATTR_STARTED_AT = "started_at"
+ATTR_FINISHED_AT = "finished_at"
 PH_MIN = 0
 PH_MAX = 14
 

@@ -12,6 +12,7 @@ from homeassistant.helpers.service import async_extract_config_entry_ids
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    ATTR_FINISHED_AT,
     ATTR_PH,
     ATTR_STARTED_AT,
     DOMAIN,
@@ -53,15 +54,15 @@ async def _async_get_vessels(call: ServiceCall) -> list[Vessel]:
 
 async def _async_set_phase(call: ServiceCall) -> None:
     phase = PHASE_SERVICES[call.service]
-    started_at = call.data.get(ATTR_STARTED_AT)
-    if started_at is not None:
-        started_at = dt_util.as_utc(started_at)  # without an offset it is local time
+    at = call.data.get(ATTR_FINISHED_AT if phase is Phase.DONE else ATTR_STARTED_AT)
+    if at is not None:
+        at = dt_util.as_utc(at)  # without an offset it is local time
     vessels = await _async_get_vessels(call)
     # Check all first, so a call for several vessels does not stop half way.
     for vessel in vessels:
-        vessel.async_validate_phase(phase, started_at)
+        vessel.async_validate_phase(phase, at)
     for vessel in vessels:
-        await vessel.async_set_phase(phase, started_at)
+        await vessel.async_set_phase(phase, at)
 
 
 async def _async_log_ph(call: ServiceCall) -> None:
@@ -72,16 +73,14 @@ async def _async_log_ph(call: ServiceCall) -> None:
 @callback
 def async_setup_services(hass: HomeAssistant) -> None:
     """Register the actions."""
-    for service in (SERVICE_START_F1, SERVICE_START_F2):
+    for service, phase in PHASE_SERVICES.items():
+        time_field = ATTR_FINISHED_AT if phase is Phase.DONE else ATTR_STARTED_AT
         hass.services.async_register(
             DOMAIN,
             service,
             _async_set_phase,
-            schema=cv.make_entity_service_schema({vol.Optional(ATTR_STARTED_AT): cv.datetime}),
+            schema=cv.make_entity_service_schema({vol.Optional(time_field): cv.datetime}),
         )
-    hass.services.async_register(
-        DOMAIN, SERVICE_FINISH, _async_set_phase, schema=cv.make_entity_service_schema({})
-    )
     hass.services.async_register(
         DOMAIN,
         SERVICE_LOG_PH,

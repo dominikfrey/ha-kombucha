@@ -117,15 +117,20 @@ async def test_full_batch(hass, config_entry, freezer) -> None:
 async def test_invalid_transitions(hass, config_entry) -> None:
     """Actions that do not fit the phase fail and change nothing."""
     changes = async_capture_events(hass, EVENT_PHASE_CHANGED)
-    for service in ("start_f2", "finish"):
-        with pytest.raises(ServiceValidationError):
-            await _call(hass, service)
+    with pytest.raises(ServiceValidationError):
+        await _call(hass, "finish")
     await _call(hass, "start_f1")
     due = _state(hass, "sensor.phase_due")
     with pytest.raises(ServiceValidationError):
         await _call(hass, "start_f1")
     assert _state(hass, "sensor.phase_due") == due
     assert len(changes) == 1
+
+    await _call(hass, "start_f2")
+    for service in ("start_f1", "start_f2"):
+        with pytest.raises(ServiceValidationError):
+            await _call(hass, service)
+    assert len(changes) == 2
 
 
 async def test_start_earlier(hass, config_entry, freezer) -> None:
@@ -138,7 +143,7 @@ async def test_start_earlier(hass, config_entry, freezer) -> None:
     assert _state(hass, "sensor.phase_due") == "2026-12-06T19:00:00+00:00"
     assert not dues
 
-    with pytest.raises(ServiceValidationError, match="before F1"):
+    with pytest.raises(ServiceValidationError, match="before the current phase"):
         await _call(hass, "start_f2", started_at="2026-11-29 19:59:00")
     assert _state(hass, "sensor.phase") == "f1"
 
@@ -151,7 +156,7 @@ async def test_start_earlier(hass, config_entry, freezer) -> None:
 
 
 async def test_invalid_start_time(hass, config_entry) -> None:
-    """A start in the future is refused, and finish takes no start time."""
+    """A start in the future is refused, and finish takes an end time instead."""
     with pytest.raises(ServiceValidationError, match="future"):
         await _call(hass, "start_f1", started_at="2026-12-01T08:01:00+00:00")
     with pytest.raises(vol.Invalid):
@@ -161,6 +166,70 @@ async def test_invalid_start_time(hass, config_entry) -> None:
     with pytest.raises(vol.Invalid):
         await _call(hass, "finish", started_at="2026-12-01T08:00:00+00:00")
     assert _state(hass, "sensor.phase") == "f1"
+
+
+async def test_bottles(hass, config_entry, freezer) -> None:
+    """Bottles run F2 on their own while the jar takes the next F1."""
+    entry = make_entry("Bottles")
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    bottles = {"entity_id": "sensor.bottles_phase"}
+
+    def bottle_state(key: str) -> str:
+        return hass.states.get(f"sensor.bottles_{key}").state
+
+    await _call(hass, "start_f1")
+    await _go_to(hass, freezer, days=7)
+    await _call(hass, "finish")
+    await _call(hass, "start_f2", bottles)
+    await _call(hass, "start_f1")
+    assert _state(hass, "sensor.phase") == "f1"
+    assert _state(hass, "sensor.finished") == "unknown"
+    assert bottle_state("phase") == "f2"
+    assert bottle_state("bottled") == "2026-12-08T08:00:00+00:00"
+    assert bottle_state("phase_due") == "2026-12-10T20:00:00+00:00"
+
+    await _go_to(hass, freezer, days=10)
+    await _call(hass, "log_ph", bottles, ph=3.0)
+    with pytest.raises(ServiceValidationError, match="before the current phase"):
+        await _call(hass, "finish", bottles, finished_at="2026-12-08T07:00:00+00:00")
+    await _call(hass, "finish", bottles, finished_at="2026-12-10T21:00:00+00:00")
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert bottle_state("phase") == "done"
+    assert bottle_state("bottled") == "2026-12-08T08:00:00+00:00"
+    assert bottle_state("finished") == "2026-12-10T21:00:00+00:00"
+
+    # The next filling is a new batch.
+    await _go_to(hass, freezer, days=14)
+    await _call(hass, "start_f2", bottles)
+    assert bottle_state("bottled") == "2026-12-15T08:00:00+00:00"
+    assert bottle_state("finished") == "unknown"
+    assert hass.states.get("number.bottles_ph").state == "unknown"
+
+
+async def test_load_older_storage(hass, hass_storage) -> None:
+    """A batch stored before the finish time existed is kept."""
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    key = f"{DOMAIN}.{entry.entry_id}"
+    hass_storage[key] = {
+        "version": 1,
+        "minor_version": 1,
+        "key": key,
+        "data": {
+            "phase": "f1",
+            "f1_start": "2026-11-30T19:00:00+00:00",
+            "f2_start": None,
+            "ph": 3.4,
+            "due_fired": False,
+        },
+    }
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert _state(hass, "sensor.phase") == "f1"
+    assert _state(hass, "sensor.phase_due") == "2026-12-07T19:00:00+00:00"
+    assert _state(hass, "sensor.finished") == "unknown"
 
 
 async def test_ph(hass, config_entry) -> None:

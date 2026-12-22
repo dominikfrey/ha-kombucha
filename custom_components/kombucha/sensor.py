@@ -55,6 +55,18 @@ SENSORS: tuple[KombuchaSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.TIMESTAMP,
         value_fn=lambda vessel: vessel.phase_due,
     ),
+    KombuchaSensorEntityDescription(
+        key="bottled",
+        translation_key="bottled",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        value_fn=lambda vessel: vessel.batch.f2_start,
+    ),
+    KombuchaSensorEntityDescription(
+        key="finished",
+        translation_key="finished",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        value_fn=lambda vessel: vessel.batch.finished,
+    ),
 )
 
 

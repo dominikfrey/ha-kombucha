@@ -69,6 +69,12 @@
       },
       "phase_due": {
         "name": "Phase due"
+      },
+      "bottled": {
+        "name": "Bottled"
+      },
+      "finished": {
+        "name": "Finished"
       }
     }
   },
@@ -85,7 +91,7 @@
     },
     "start_f2": {
       "name": "Start F2",
-      "description": "Starts the second fermentation. The vessel must be in F1.",
+      "description": "Starts the second fermentation, also in an empty vessel such as separate bottles. The vessel must not be in F2 already.",
       "fields": {
         "started_at": {
           "name": "Start time",
@@ -95,7 +101,13 @@
     },
     "finish": {
       "name": "Finish",
-      "description": "Marks the batch as done. The vessel must be in F1 or F2."
+      "description": "Marks the batch as done, for example when the bottles go in the fridge. The vessel must be in F1 or F2.",
+      "fields": {
+        "finished_at": {
+          "name": "End time",
+          "description": "When the batch was finished, if it was earlier than now."
+        }
+      }
     },
     "log_ph": {
       "name": "Log pH",
@@ -113,16 +125,16 @@
       "message": "{vessel} already has a batch running. Finish it before starting a new one."
     },
     "cannot_enter_f2": {
-      "message": "{vessel} is not in F1, so F2 cannot start."
+      "message": "{vessel} is already in F2."
     },
     "cannot_enter_done": {
       "message": "{vessel} has no batch running to finish."
     },
-    "start_in_future": {
-      "message": "The start time is in the future."
+    "time_in_future": {
+      "message": "The time is in the future."
     },
-    "f2_before_f1": {
-      "message": "F2 of {vessel} cannot start before F1."
+    "time_before_phase": {
+      "message": "The time is before the current phase of {vessel} began."
     },
     "not_loaded": {
       "message": "{vessel} is not loaded."
