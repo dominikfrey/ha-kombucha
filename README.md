@@ -5,9 +5,11 @@ it is due, and your manual pH readings.
 
 ## Installation
 
-Copy `custom_components/kombucha` into the `custom_components` folder of your Home Assistant
-configuration and restart. Once this repository is on GitHub it can also be added in HACS as a
-custom repository of type **Integration**.
+In HACS: ⋮ → **Custom repositories** → add `https://github.com/dominikfrey/ha-kombucha` with type
+**Integration**, then download **Kombucha** and restart Home Assistant.
+
+Or copy `custom_components/kombucha` into the `custom_components` folder of your Home Assistant
+configuration and restart.
 
 Then go to **Settings → Devices & services → Add integration → Kombucha**, once per vessel. Enter
 a name, the F1 and F2 durations in days and, optionally, a temperature sensor. **Configure**
