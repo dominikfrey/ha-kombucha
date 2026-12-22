@@ -128,6 +128,41 @@ async def test_invalid_transitions(hass, config_entry) -> None:
     assert len(changes) == 1
 
 
+async def test_start_earlier(hass, config_entry, freezer) -> None:
+    """A phase can be recorded later than it began."""
+    dues = async_capture_events(hass, EVENT_DUE)
+    await hass.config.async_set_time_zone("Europe/Zurich")
+    # Without an offset it is local time.
+    await _call(hass, "start_f1", started_at="2026-11-29 20:00:00")
+    assert _state(hass, "sensor.days_in_phase") == "1"
+    assert _state(hass, "sensor.phase_due") == "2026-12-06T19:00:00+00:00"
+    assert not dues
+
+    with pytest.raises(ServiceValidationError, match="before F1"):
+        await _call(hass, "start_f2", started_at="2026-11-29 19:59:00")
+    assert _state(hass, "sensor.phase") == "f1"
+
+    # Already due when recorded: the event follows right away, once.
+    await _go_to(hass, freezer, days=5)
+    await _call(hass, "start_f2", started_at="2026-12-03T08:00:00+00:00")
+    assert _state(hass, "sensor.days_in_phase") == "3"
+    assert _state(hass, "binary_sensor.due") == "on"
+    assert [event.data["started_at"] for event in dues] == ["2026-12-03T08:00:00+00:00"]
+
+
+async def test_invalid_start_time(hass, config_entry) -> None:
+    """A start in the future is refused, and finish takes no start time."""
+    with pytest.raises(ServiceValidationError, match="future"):
+        await _call(hass, "start_f1", started_at="2026-12-01T08:01:00+00:00")
+    with pytest.raises(vol.Invalid):
+        await _call(hass, "start_f1", started_at="yesterday")
+    assert _state(hass, "sensor.phase") == "idle"
+    await _call(hass, "start_f1")
+    with pytest.raises(vol.Invalid):
+        await _call(hass, "finish", started_at="2026-12-01T08:00:00+00:00")
+    assert _state(hass, "sensor.phase") == "f1"
+
+
 async def test_ph(hass, config_entry) -> None:
     """The pH can be set through the action and the number, and resets with a new batch."""
     await _call(hass, "start_f1")

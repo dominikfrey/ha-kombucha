@@ -159,27 +159,42 @@ class Vessel:
         return lambda: self._listeners.discard(listener)
 
     @callback
-    def async_validate_phase(self, phase: Phase) -> None:
-        """Raise if the phase cannot be entered now, e.g. when an NFC tag is scanned twice."""
+    def async_validate_phase(self, phase: Phase, started_at: datetime | None = None) -> None:
+        """Raise if the phase cannot be entered now, e.g. when an NFC tag is scanned twice.
+
+        started_at is for a fermentation that began earlier than it is recorded.
+        """
         if self.batch.phase not in ALLOWED_FROM[phase]:
             raise ServiceValidationError(
                 translation_domain=DOMAIN,
                 translation_key=f"cannot_enter_{phase}",
                 translation_placeholders={"vessel": self.entry.title},
             )
+        if started_at is None:
+            return
+        if started_at > dt_util.utcnow():
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="start_in_future"
+            )
+        if phase is Phase.F2 and self.batch.f1_start and started_at < self.batch.f1_start:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="f2_before_f1",
+                translation_placeholders={"vessel": self.entry.title},
+            )
 
-    async def async_set_phase(self, phase: Phase) -> None:
-        """Enter a phase."""
-        self.async_validate_phase(phase)
+    async def async_set_phase(self, phase: Phase, started_at: datetime | None = None) -> None:
+        """Enter a phase, now or at an earlier start time."""
+        self.async_validate_phase(phase, started_at)
         old_phase = self.batch.phase
-        now = dt_util.utcnow()
+        start = started_at or dt_util.utcnow()
         if phase is Phase.F1:
-            self.batch = Batch(phase=phase, f1_start=now)
+            self.batch = Batch(phase=phase, f1_start=start)
         else:
             self.batch.phase = phase
             self.batch.due_fired = False
             if phase is Phase.F2:
-                self.batch.f2_start = now
+                self.batch.f2_start = start
         await self._async_save()
         self.hass.bus.async_fire(
             EVENT_PHASE_CHANGED,

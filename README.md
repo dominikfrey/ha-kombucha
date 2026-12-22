@@ -29,6 +29,17 @@ changes the durations and the sensor later; new durations also apply to the runn
 In any other phase the action fails and changes nothing, so scanning a tag twice does not reset
 the start time. Target the vessel's device or any one of its entities.
 
+`start_f1` and `start_f2` take an optional `started_at` for a fermentation that began earlier than
+you record it. A time without an offset is local time:
+
+```yaml
+action: kombucha.start_f1
+target:
+  entity_id: sensor.jar_1_phase
+data:
+  started_at: "2026-12-21 20:00:00"
+```
+
 ## Entities
 
 Shown for a vessel named `Jar 1`. The IDs follow the language of your Home Assistant, for example

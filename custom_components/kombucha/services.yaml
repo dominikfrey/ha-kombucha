@@ -2,11 +2,21 @@ start_f1:
   target:
     entity:
       integration: kombucha
+  fields:
+    started_at:
+      example: "2026-12-21 20:00:00"
+      selector:
+        datetime:
 
 start_f2:
   target:
     entity:
       integration: kombucha
+  fields:
+    started_at:
+      example: "2026-12-21 20:00:00"
+      selector:
+        datetime:
 
 finish:
   target:

@@ -75,11 +75,23 @@
   "services": {
     "start_f1": {
       "name": "Start F1",
-      "description": "Starts a new batch with the first fermentation. The vessel must be idle or done."
+      "description": "Starts a new batch with the first fermentation. The vessel must be idle or done.",
+      "fields": {
+        "started_at": {
+          "name": "Start time",
+          "description": "When the fermentation began, if it was earlier than now."
+        }
+      }
     },
     "start_f2": {
       "name": "Start F2",
-      "description": "Starts the second fermentation. The vessel must be in F1."
+      "description": "Starts the second fermentation. The vessel must be in F1.",
+      "fields": {
+        "started_at": {
+          "name": "Start time",
+          "description": "When the fermentation began, if it was earlier than now."
+        }
+      }
     },
     "finish": {
       "name": "Finish",
@@ -105,6 +117,12 @@
     },
     "cannot_enter_done": {
       "message": "{vessel} has no batch running to finish."
+    },
+    "start_in_future": {
+      "message": "The start time is in the future."
+    },
+    "f2_before_f1": {
+      "message": "F2 of {vessel} cannot start before F1."
     },
     "not_loaded": {
       "message": "{vessel} is not loaded."
