@@ -230,7 +230,7 @@ async def test_load_older_storage(hass, hass_storage) -> None:
     assert _state(hass, "sensor.phase") == "f1"
     assert _state(hass, "sensor.phase_due") == "2026-12-07T19:00:00+00:00"
     assert _state(hass, "sensor.finished") == "unknown"
-    assert _state(hass, "text.tea") == "unknown"
+    assert _state(hass, "text.tea") == ""
     assert _state(hass, "number.sugar_f1") == "unknown"
 
 
@@ -263,11 +263,11 @@ async def test_recipe(hass, config_entry) -> None:
         assert _state(hass, entity) == str(value)
 
     await _set("text.additions", " ")
-    assert _state(hass, "text.additions") == "unknown"
+    assert _state(hass, "text.additions") == ""
 
     await _call(hass, "start_f1")
     for entity in recipe:
-        assert _state(hass, entity) == "unknown"
+        assert _state(hass, entity) == ("" if entity.startswith("text.") else "unknown")
 
 
 async def test_recipe_entered_while_idle(hass, config_entry) -> None:

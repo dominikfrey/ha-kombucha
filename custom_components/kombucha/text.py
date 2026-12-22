@@ -31,9 +31,12 @@ class KombuchaText(KombuchaEntity, TextEntity):
     """A free text of the current batch."""
 
     @property
-    def native_value(self) -> str | None:
-        """Return the text of the current batch."""
-        return getattr(self.vessel.batch, self.entity_description.key)
+    def native_value(self) -> str:
+        """Return the text of the current batch.
+
+        Empty instead of None: text fields on dashboards would show "unknown" as their content.
+        """
+        return getattr(self.vessel.batch, self.entity_description.key) or ""
 
     async def async_set_value(self, value: str) -> None:
         """Record a text; an empty one clears it."""
