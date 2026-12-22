@@ -1,0 +1,42 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "due": {
+        "default": "mdi:timer-sand",
+        "state": {
+          "on": "mdi:bell-ring"
+        }
+      }
+    },
+    "sensor": {
+      "phase": {
+        "default": "mdi:bottle-tonic",
+        "state": {
+          "idle": "mdi:bottle-tonic-outline",
+          "f2": "mdi:chart-bubble",
+          "done": "mdi:glass-mug-variant"
+        }
+      },
+      "days_in_phase": {
+        "default": "mdi:calendar-clock"
+      },
+      "phase_due": {
+        "default": "mdi:calendar-check"
+      }
+    }
+  },
+  "services": {
+    "start_f1": {
+      "service": "mdi:bottle-tonic"
+    },
+    "start_f2": {
+      "service": "mdi:chart-bubble"
+    },
+    "finish": {
+      "service": "mdi:glass-mug-variant"
+    },
+    "log_ph": {
+      "service": "mdi:ph"
+    }
+  }
+}

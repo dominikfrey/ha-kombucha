@@ -1,0 +1,116 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a vessel",
+        "data": {
+          "name": "Name",
+          "f1_days": "F1 duration",
+          "f2_days": "F2 duration",
+          "temperature_sensor": "Temperature sensor"
+        },
+        "data_description": {
+          "name": "For example the label on the jar.",
+          "f1_days": "First fermentation, in days.",
+          "f2_days": "Second fermentation, in days.",
+          "temperature_sensor": "Optional. Only used for display."
+        }
+      }
+    },
+    "error": {
+      "name_required": "Enter a name.",
+      "name_exists": "A vessel with this name already exists."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "description": "New durations also apply to the phase that is running now.",
+        "data": {
+          "f1_days": "F1 duration",
+          "f2_days": "F2 duration",
+          "temperature_sensor": "Temperature sensor"
+        },
+        "data_description": {
+          "f1_days": "First fermentation, in days.",
+          "f2_days": "Second fermentation, in days.",
+          "temperature_sensor": "Optional. Only used for display."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "due": {
+        "name": "Due",
+        "state": {
+          "off": "Not due",
+          "on": "Due"
+        }
+      }
+    },
+    "sensor": {
+      "phase": {
+        "name": "Phase",
+        "state": {
+          "idle": "Idle",
+          "f1": "F1",
+          "f2": "F2",
+          "done": "Done"
+        },
+        "state_attributes": {
+          "temperature_sensor": {
+            "name": "Temperature sensor"
+          }
+        }
+      },
+      "days_in_phase": {
+        "name": "Days in phase"
+      },
+      "phase_due": {
+        "name": "Phase due"
+      }
+    }
+  },
+  "services": {
+    "start_f1": {
+      "name": "Start F1",
+      "description": "Starts a new batch with the first fermentation. The vessel must be idle or done."
+    },
+    "start_f2": {
+      "name": "Start F2",
+      "description": "Starts the second fermentation. The vessel must be in F1."
+    },
+    "finish": {
+      "name": "Finish",
+      "description": "Marks the batch as done. The vessel must be in F1 or F2."
+    },
+    "log_ph": {
+      "name": "Log pH",
+      "description": "Records a manual pH reading.",
+      "fields": {
+        "ph": {
+          "name": "pH",
+          "description": "The measured value."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_enter_f1": {
+      "message": "{vessel} already has a batch running. Finish it before starting a new one."
+    },
+    "cannot_enter_f2": {
+      "message": "{vessel} is not in F1, so F2 cannot start."
+    },
+    "cannot_enter_done": {
+      "message": "{vessel} has no batch running to finish."
+    },
+    "not_loaded": {
+      "message": "{vessel} is not loaded."
+    },
+    "no_vessel": {
+      "message": "The target contains no kombucha vessel."
+    }
+  }
+}

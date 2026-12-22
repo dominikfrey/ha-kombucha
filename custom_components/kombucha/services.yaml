@@ -1,0 +1,29 @@
+start_f1:
+  target:
+    entity:
+      integration: kombucha
+
+start_f2:
+  target:
+    entity:
+      integration: kombucha
+
+finish:
+  target:
+    entity:
+      integration: kombucha
+
+log_ph:
+  target:
+    entity:
+      integration: kombucha
+  fields:
+    ph:
+      required: true
+      example: 3.2
+      selector:
+        number:
+          min: 0
+          max: 14
+          step: 0.01
+          mode: box

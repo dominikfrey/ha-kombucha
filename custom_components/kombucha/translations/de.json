@@ -1,0 +1,116 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Gefäss hinzufügen",
+        "data": {
+          "name": "Name",
+          "f1_days": "Dauer F1",
+          "f2_days": "Dauer F2",
+          "temperature_sensor": "Temperatursensor"
+        },
+        "data_description": {
+          "name": "Zum Beispiel die Beschriftung auf dem Glas.",
+          "f1_days": "Erste Fermentation, in Tagen.",
+          "f2_days": "Zweite Fermentation, in Tagen.",
+          "temperature_sensor": "Optional. Dient nur der Anzeige."
+        }
+      }
+    },
+    "error": {
+      "name_required": "Gib einen Namen ein.",
+      "name_exists": "Es gibt bereits ein Gefäss mit diesem Namen."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "description": "Neue Werte gelten auch für die laufende Phase.",
+        "data": {
+          "f1_days": "Dauer F1",
+          "f2_days": "Dauer F2",
+          "temperature_sensor": "Temperatursensor"
+        },
+        "data_description": {
+          "f1_days": "Erste Fermentation, in Tagen.",
+          "f2_days": "Zweite Fermentation, in Tagen.",
+          "temperature_sensor": "Optional. Dient nur der Anzeige."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "due": {
+        "name": "Fällig",
+        "state": {
+          "off": "Nicht fällig",
+          "on": "Fällig"
+        }
+      }
+    },
+    "sensor": {
+      "phase": {
+        "name": "Phase",
+        "state": {
+          "idle": "Leer",
+          "f1": "F1",
+          "f2": "F2",
+          "done": "Fertig"
+        },
+        "state_attributes": {
+          "temperature_sensor": {
+            "name": "Temperatursensor"
+          }
+        }
+      },
+      "days_in_phase": {
+        "name": "Tage in Phase"
+      },
+      "phase_due": {
+        "name": "Phase fällig am"
+      }
+    }
+  },
+  "services": {
+    "start_f1": {
+      "name": "F1 starten",
+      "description": "Startet einen neuen Ansatz mit der ersten Fermentation. Das Gefäss muss leer oder fertig sein."
+    },
+    "start_f2": {
+      "name": "F2 starten",
+      "description": "Startet die zweite Fermentation. Das Gefäss muss in F1 sein."
+    },
+    "finish": {
+      "name": "Abschliessen",
+      "description": "Markiert den Ansatz als fertig. Das Gefäss muss in F1 oder F2 sein."
+    },
+    "log_ph": {
+      "name": "pH erfassen",
+      "description": "Erfasst eine manuelle pH-Messung.",
+      "fields": {
+        "ph": {
+          "name": "pH",
+          "description": "Der gemessene Wert."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_enter_f1": {
+      "message": "In {vessel} läuft bereits ein Ansatz. Schliesse ihn zuerst ab."
+    },
+    "cannot_enter_f2": {
+      "message": "{vessel} ist nicht in F1, F2 kann nicht starten."
+    },
+    "cannot_enter_done": {
+      "message": "In {vessel} läuft kein Ansatz, der abgeschlossen werden kann."
+    },
+    "not_loaded": {
+      "message": "{vessel} ist nicht geladen."
+    },
+    "no_vessel": {
+      "message": "Das Ziel enthält kein Kombucha-Gefäss."
+    }
+  }
+}
